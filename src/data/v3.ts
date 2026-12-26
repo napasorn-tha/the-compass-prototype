@@ -198,7 +198,7 @@ export const customerVoiceRecords = [
 ]
 
 export type CompetitorProfile = {
-  subject: 'Math' | 'Physics' | 'Chemistry' | 'Biology' | 'English'
+  subject: 'Math' | 'Physics' | 'Chemistry' | 'Biology' | 'English' | 'Science'
   level: 'Primary' | 'Lower Secondary' | 'Upper Secondary / TCAS'
   brand: string
   type: 'OnDemand' | 'Specialist' | 'Multi-subject'

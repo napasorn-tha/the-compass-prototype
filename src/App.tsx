@@ -108,7 +108,7 @@ export default function App() {
       <main>
         {mode==='home' && <Home open={open}/>}
         {mode==='learner' && <StudentExperience page={page} setPage={setPage}/>}
-        {mode==='portfolio' && <PortfolioOS/>}
+        {mode==='portfolio' && <PortfolioOS openLearner={()=>setPage('goal')}/>}
       </main>
 
       <footer>{PROTOTYPE_DISCLOSURE}</footer>

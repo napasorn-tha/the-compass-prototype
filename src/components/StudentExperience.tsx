@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
+import LearningIntelligence from './LearningIntelligence'
 import { intensiveGateMessage, recommendPackages, type LearnerStage, type RecommendationInput } from '../data/recommendationEngine'
 
-export type StudentPage = 'intro' | 'goal' | 'baseline' | 'gap' | 'path' | 'support'
+export type StudentPage = 'intro' | 'goal' | 'baseline' | 'gap' | 'path' | 'support' | 'progress' | 'mock'
 
 type Props = {
   page: StudentPage
@@ -309,6 +310,8 @@ export default function StudentExperience({page,setPage}:Props) {
   return useMemo(()=>{
     if(page==='intro') return <Intro setPage={setPage}/>
     if(page==='goal') return <Goal profile={profile} setProfile={setProfile} setPage={setPage}/>
+    if(profile.stage==='Upper Secondary' && ['baseline','gap','path','progress','mock'].includes(page)) return <LearningIntelligence page={page} setPage={setPage} context={profile}/>
+    if(page==='progress'||page==='mock') return <Goal profile={profile} setProfile={setProfile} setPage={setPage}/>
     if(page==='baseline') return <Baseline profile={profile} setProfile={setProfile} setPage={setPage}/>
     if(page==='gap') return <Gap profile={profile} setPage={setPage}/>
     if(page==='path') return <Path profile={profile} setPage={setPage}/>

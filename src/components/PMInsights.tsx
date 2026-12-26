@@ -1,4 +1,5 @@
-import { portfolioSignals } from '../data/mock'
+import { appSnapshot } from '../data/appSnapshot'
+const portfolioSignals: string[][] = appSnapshot.packageStats.map(p=>[p.packageName, String(p.enrollments), '—', p.completion+'%', p.goalAchieved+'%', '—', 'Review'])
 
 const FunnelRow = ({ label, value, width }: { label: string; value: string; width: number }) => (
   <div className="funnel-row">
