@@ -10,9 +10,11 @@ import {
   type NeedState,
 } from '../data/v3'
 import '../portfolio-v4.css'
+import { PredictiveIntelligence, InterventionCenter, ProductOSIntegration } from './PredictiveIntelligence'
+import { CohortIntelligence, FunnelIntelligence, SchoolIntelligence } from './CustomerIntelligence'
 import { appSnapshot } from '../data/appSnapshot'
 
-type Workspace = 'performance' | 'voice' | 'competitor' | 'tracking' | 'growth' | 'decisions'
+type Workspace = 'performance' | 'voice' | 'competitor' | 'tracking' | 'growth' | 'decisions' | 'cohorts' | 'funnel' | 'schools' | 'predictive' | 'interventions' | 'integration'
 
 const workspaces: {id:Workspace;label:string}[] = [
   {id:'performance',label:'Overview'},
@@ -21,12 +23,18 @@ const workspaces: {id:Workspace;label:string}[] = [
   {id:'tracking',label:'Products'},
   {id:'growth',label:'Growth'},
   {id:'decisions',label:'Decisions'},
+  {id:'cohorts',label:'Cohorts'},
+  {id:'funnel',label:'Funnel'},
+  {id:'schools',label:'Schools'},
+  {id:'predictive',label:'Predictive'},
+  {id:'interventions',label:'Interventions'},
+  {id:'integration',label:'ProductOS'},
 ]
 
 const thb=(n:number)=>'฿'+n.toLocaleString()
 const geoLabel=(name:string)=>name==='Metro'?'Greater Bangkok':name
 
-function PortfolioPerformance({openDecisions}:{openDecisions:()=>void}) {
+function PortfolioPerformance({openDecisions,openCohorts}:{openDecisions:()=>void;openCohorts:()=>void}) {
   const [lens,setLens]=useState<'Segment'|'Package'|'Geography'|'Delivery'>('Segment')
   const o=appSnapshot.overall
 
@@ -48,9 +56,10 @@ function PortfolioPerformance({openDecisions}:{openDecisions:()=>void}) {
   return <div className="p4-stack p4-overview">
     <div className="p4-page-title">
       <div><span>PORTFOLIO OVERVIEW</span><h2>What is happening in the portfolio?</h2></div>
-      <button onClick={openDecisions}>Open decisions →</button>
+      <div className="ix-controls"><button className="ix-button" onClick={openCohorts}>Explore cohort intelligence →</button><button className="ix-button" onClick={openDecisions}>Open decisions →</button></div>
     </div>
 
+    <p className="ix-muted">Original portfolio snapshot. Cohorts, Funnel, Schools and Predictive use the new longitudinal synthetic dataset; totals are not intended to reconcile with this legacy snapshot.</p>
     <div className="p4-metrics p4-metrics-main">
       <article><span>Revenue</span><b>{thb(o.revenue)}</b></article>
       <article><span>Enrollments</span><b>{o.enrollments}</b></article>
@@ -166,7 +175,7 @@ function CompetitorIntel() {
   const [level,setLevel] = useState<(typeof levels)[number]>('Upper Secondary / TCAS')
   const subjectOptions = Array.from(new Set(competitorProfiles.filter(x=>x.level===level).map(x=>x.subject)))
   const [subject,setSubject] = useState('Physics')
-  const safeSubject = subjectOptions.includes(subject) ? subject : subjectOptions[0]
+  const safeSubject = subjectOptions.some(option=>option===subject) ? subject : subjectOptions[0]
   const rows = competitorProfiles.filter(x=>x.subject===safeSubject && x.level===level)
 
   const switchLevel=(next:(typeof levels)[number])=>{
@@ -240,7 +249,7 @@ function PackageTracking() {
   const subjectOptions = Array.from(new Set(catalogOffers.filter(x=>x.stage===stage).map(x=>x.subject)))
   const [subject,setSubject] = useState('Physics')
   const [need,setNeed] = useState<NeedState | 'ALL'>('ALL')
-  const safeSubject = subjectOptions.includes(subject) ? subject : subjectOptions[0]
+  const safeSubject = subjectOptions.some(option=>option===subject) ? subject : subjectOptions[0]
 
   const visible = catalogOffers.filter(x =>
     x.stage===stage &&
@@ -414,17 +423,23 @@ function Decisions() {
   </div>
 }
 
-export default function PortfolioOS(){
+export default function PortfolioOS({openLearner}:{openLearner:()=>void}){
   const [workspace,setWorkspace]=useState<Workspace>('performance')
 
   const content=useMemo(()=>{
-    if(workspace==='performance') return <PortfolioPerformance openDecisions={()=>setWorkspace('decisions')}/>
+    if(workspace==='performance') return <PortfolioPerformance openDecisions={()=>setWorkspace('decisions')} openCohorts={()=>setWorkspace('cohorts')}/>
     if(workspace==='voice') return <CustomerVoice/>
     if(workspace==='competitor') return <CompetitorIntel/>
     if(workspace==='tracking') return <PackageTracking/>
+    if(workspace==='cohorts') return <CohortIntelligence/>
+    if(workspace==='funnel') return <FunnelIntelligence/>
+    if(workspace==='schools') return <SchoolIntelligence/>
+    if(workspace==='predictive') return <PredictiveIntelligence openActions={()=>setWorkspace('interventions')} openLearner={openLearner}/>
+    if(workspace==='interventions') return <InterventionCenter/>
+    if(workspace==='integration') return <ProductOSIntegration/>
     if(workspace==='growth') return <GrowthAndSynergy/>
     return <Decisions/>
-  },[workspace])
+  },[workspace,openLearner])
 
   return <section className="page portfolio-page">
     <div className="section-head portfolio-main-head">

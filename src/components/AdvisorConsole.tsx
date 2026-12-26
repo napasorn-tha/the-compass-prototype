@@ -7,7 +7,7 @@ function toInput(item:(typeof appSnapshot.learnerCases)[number]):RecommendationI
     stage:item.lifeStage as RecommendationInput['stage'],
     need:item.needState,
     goal:item.goalType,
-    baselineScore:item.baselineScore ?? item.assessmentAvg,
+    baselineScore:item.baselineScore,
     budgetBand:item.budgetBand,
     supportNeed:item.supportNeed,
     targetSchool:item.lifeStage==='Lower Secondary' ? item.targetInstitution || undefined : undefined,
@@ -29,7 +29,7 @@ function advisorContext(item:(typeof appSnapshot.learnerCases)[number]) {
   const reason=item.advisorNeeded
     ? item.supportNeed==='High'
       ? 'High support need'
-      : item.decisionMaker==='Parent'
+      : String(item.decisionMaker)==='Parent'
         ? 'Parent involvement'
         : 'Goal / decision complexity'
     : 'Learner-requested support'
@@ -39,7 +39,7 @@ function advisorContext(item:(typeof appSnapshot.learnerCases)[number]) {
     item.preferredMode && `Preferred mode: ${item.preferredMode}`,
   ].filter(Boolean).join(' · ')
 
-  const parent=item.decisionMaker==='Parent' || item.decisionMaker==='Joint'
+  const parent=String(item.decisionMaker)==='Parent' || item.decisionMaker==='Joint'
     ? 'Parent / joint decision context'
     : 'Learner-led decision'
 
@@ -104,7 +104,7 @@ export default function AdvisorConsole() {
         const selectedReason=overrideReason[item.learnerId] || ''
         return <article className="case-card advisor-case" key={item.learnerId}>
           <div className="case-top">
-            <div><span className="case-segment">{item.segment} · {item.learnerId}</span><h2>{item.targetSubject || item.goalType}</h2></div>
+            <div><span className="case-segment">{item.segment} · {item.learnerId}</span><h2>{item.targetSubject}</h2></div>
             <span className={'priority '+(item.advisorNeeded?'high':'medium')}>{item.advisorNeeded?'HUMAN SUPPORT':'AVAILABLE ON REQUEST'}</span>
           </div>
 
